@@ -1,5 +1,6 @@
 import   SideBar  from "./components/sideBar";
-import   Dashboard  from "./pages/DashBord";
+// import   Dashboard  from "./pages/DashBord";
+import Register from "./pages/Register";
 import { Outlet } from "react-router-dom";
 const Layout = () => {
   return (
@@ -7,7 +8,7 @@ const Layout = () => {
       <SideBar />
       <main className="min-w-0 flex-1 bg-slate-200 p-6">
         <Outlet/>
-        <Dashboard/>
+        <Register/>
       </main>
     </div>
   )
