@@ -9,6 +9,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import loginBackground from "../assets/loginBackground.png";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -16,8 +18,10 @@ const Login = () => {
     password: "",
     rememberMe: false,
   });
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-
+  const navigate = useNavigate();
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
@@ -26,16 +30,49 @@ const Login = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  //it is handle login with backend database.
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setMessage("");
+    setError("");
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5000/api/login",
+        {
+          email: formData.email,
+          password: formData.password
+        }
+      );
+
+      localStorage.setItem("token", response.data.token);
+
+      setMessage(response.data.message);
+
+      setFormData({
+        email: "",
+        password: "",
+        rememberMe: false
+      });
+
+      setTimeout(() => {
+        navigate("/");
+      }, 1500);
+
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Login failed. Please try again."
+      );
+    }
   };
 
   return (
     <div className="min-h-screen w-full bg-linear-to-br from-slate-100 via-blue-50/70 to-indigo-100/70 px-4 py-8 sm:px-8 lg:px-14 flex items-center justify-center">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
-        
+
         <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-left">
-        
+
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/25">
               <Wallet size={24} />
@@ -50,7 +87,7 @@ const Login = () => {
             </div>
           </div>
 
-          
+
           <h1 className="mt-6 max-w-lg text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight text-slate-900">
             Smart Expense Management for a{" "}
             <span className="relative inline-block text-blue-600">
@@ -87,6 +124,18 @@ const Login = () => {
                 Login to your ExpenseWise account
               </p>
             </div>
+            {
+              message && (
+                <p className="text-sm text-green-500 text-center"
+                >
+                  {message}</p>
+              )
+            }
+            {
+              error && (
+                <p>{error}</p>
+              )
+            }
 
             {/* Email Input with Leading Icon */}
             <div className="relative">
@@ -174,13 +223,11 @@ const Login = () => {
             {/* Register Link */}
             <p className="text-center text-xs sm:text-sm text-slate-600">
               Don't have an account?{" "}
-              <a
-                href="/register"
-                className="inline-flex items-center gap-0.5 font-semibold text-blue-600 hover:text-blue-700 hover:underline"
-              >
+
+              <Link to="/register" className="inline-flex items-center gap-0.5 font-semibold text-blue-600 hover:text-blue-700 hover:underline">
                 <span>Register here</span>
                 <ChevronRight size={15} />
-              </a>
+              </Link>
             </p>
           </form>
         </div>

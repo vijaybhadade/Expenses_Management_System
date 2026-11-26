@@ -1,5 +1,5 @@
-import { NavLink } from "react-router-dom";
-import { House, Wallet, Download, Settings, Goal, ChevronDown, ArrowLeftRight, CalendarDays, ChartNoAxesCombined } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { House, Wallet, Download, Settings, Goal, ChevronDown, ArrowLeftRight, CalendarDays, ChartNoAxesCombined, LogOut } from "lucide-react";
 
 const navItems = [
     { name: 'Dashboard', path: '/', icon: House },
@@ -12,6 +12,12 @@ const navItems = [
 
 ];
 function Sidebar() {
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        navigate("/login", { replace: true });
+    }
 
     return (
         <aside className="flex min-h-screen w-64 flex-col bg-slate-900 p-6 text-white">
@@ -69,6 +75,13 @@ function Sidebar() {
                 </div>
                 <ChevronDown size={20} />
             </div>
+            <button
+                onClick={handleLogout}
+                className="mt-4 flex h-10 w-full items-center gap-4 rounded-md px-3 text-red-400 hover:bg-red-500 hover:text-white"
+            >
+                <LogOut size={20} />
+                <span>Logout</span>
+            </button>
         </aside>
     )
 }

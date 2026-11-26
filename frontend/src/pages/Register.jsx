@@ -1,13 +1,21 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { useState } from "react";
-import {Link} from "react-router-dom";
+import {Link,useNavigate} from "react-router-dom";
+
+import axios from "axios";
+
+
 const Register = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: ""
   });
+
+  const [message,setMessage]=useState("");
+  const [error,setError]=useState("");
+  const navigate=useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -18,9 +26,36 @@ const Register = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  //it is handle submition form data and connect with backend
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(formData);
+    setMessage("");
+    setError("");
+
+    try {
+      const response = await axios.post("http://localhost:5000/api/register",
+        formData
+      );
+
+      setMessage(response.data.message);
+
+      
+      setFormData({
+        name:"",
+        email:"",
+        password:""
+      });
+
+      setTimeout(()=>{
+        navigate("/login");
+      },1500);
+
+
+      
+    } catch (error) {
+      setError(error.response?.data?.message);
+    }
+    
   };
 
   return (
@@ -63,7 +98,17 @@ const Register = () => {
               Create an account and manage your finances in one place.
             </p>
           </div>
-
+           {message && (
+            <p className="text-sm text-green-500 text-center"
+            >{message}</p>
+           )}
+           {
+            error && (
+              <p
+              className="text-sm text-red-500 text-center"
+              >{error}</p>
+            )
+           }  
           <button
             type="button"
             className="mt-1 flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 hover:cursor-pointer"
@@ -79,6 +124,7 @@ const Register = () => {
             </span>
             <div className="grow border-t border-slate-200" />
           </div>
+
 
           <div className="flex flex-col">
             <label
@@ -165,7 +211,7 @@ const Register = () => {
 
           <p className="text-center text-sm text-slate-600 pt-1">
             Already a user?{" "}
-            <Link to="/login" className="font-semibold text-blue-600 hover:underline">Login </Link>
+            <Link to="/frontend/src/pages/Login.jsx" className="font-semibold text-blue-600 hover:underline">Login </Link>
           </p>
         </form>
       </div>
