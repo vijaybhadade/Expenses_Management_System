@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown,ChartNoAxesColumnIncreasing } from "lucide-react";
 import budgetImg from "../assets/budget.png";
 import totalBudget from "../assets/wallet.png";
 import totalSpent from "../assets/wallet (2).png";
@@ -144,8 +144,20 @@ const Budgets = () => {
           );
         })}
       </div>
-
-      <form
+   <div className="main grid grid-cols-1 lg:grid-cols-2 sm:grid-cols-1">
+    <div className="left flex justify-around bg-white border border-slate-400">
+      <div className="top flex  justify-center h-10 w-80 items-center gap-2 ">
+        <ChartNoAxesColumnIncreasing size={18} strokeWidth={3}/>
+        <h2 className=" font-semibold text-2xl">Budget Overwise</h2>
+      </div>
+      <div className="top-left flex gap-2 justify-center h-10 w-50  items-center">
+        <span className="bg-blue-700 h-3 w-3 rounded-full"></span>
+        <span>Spent</span>
+         <span className="bg-slate-300 h-3 w-3 rounded-full"></span>
+        <span>Budget</span> 
+      </div>
+    </div>
+    <form
         onSubmit={handleBudgetSubmit}
         className="mt-4 flex w-full max-w-md flex-col gap-4 rounded-xl border border-slate-300 bg-white p-5 shadow-2xs"
       >
@@ -202,6 +214,7 @@ const Budgets = () => {
           + Set Budget
         </button>
       </form>
+   </div>
     </div>
   );
 };
