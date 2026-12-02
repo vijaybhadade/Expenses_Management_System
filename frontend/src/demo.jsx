@@ -1,72 +1,102 @@
-
 import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-  CartesianGrid,
+    BarChart,
+    ResponsiveContainer,
+    XAxis,
+    YAxis,
+    Legend,
+    LabelList,
+    Bar,
+    Tooltip,
 } from "recharts";
+import { useState } from "react";
+import CustomTooltip from "./CustomTooltip";
+import CustomLegend from "./CustomLegend";
+
+const DATA = [
+    { month: "jan", income: 30000, expense: 12000 },
+    { month: "feb", income: 35000, expense: 15000 },
+    { month: "march", income: 40000, expense: 18000 },
+];
 
 const Demo = () => {
-  const data = [
-    { month: "January", income: 30000, expense: 12000 },
-    { month: "February", income: 35000, expense: 15000 },
-    { month: "March", income: 32000, expense: 18000 },
-  ];
+    const [showIncome, setShowIncome] = useState(true);
+    const [showExpense, setShowExpense] = useState(true);
 
-  return (
-    <div className="h-64 w-full bg-white mt-4">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} barGap={8} barCategoryGap={30}>
-          <CartesianGrid stroke="#E5E7EB" strokeDasharray="3 3" horizontal={true} vertical={false} />
-          <XAxis
-            label={{
-              value: "Month",
-              position: "insideBottom",
-              offset: -5
-            }}
-            dataKey="month"
-            stroke="#64748B"
-            tickLine={false}
-            tick={{ fontSize: 14, fill: "#0000FF", fontWeight: 500 }}
-            textAnchor="end"
-            axisLine={true}
-          />
-          <YAxis
-            label={{
-              angle: -90,
-              position: "insideLeft",
-              value: "Amount (₹)"
-            }}
-            tick={{ fontSize: 14, fill: "#A9A9A9" }}
-            tickFormatter={(value) => `₹${value.toLocaleString("en-IN")}`}
-            angle={-30}
-            domain={[0, 50000]}
-            tickCount={6}
-            width={80}
-          />
-          <Tooltip />
-          <Legend />
-          <Bar
-            dataKey="income"
-            fill="#16A34A"
-            barSize={20}
-            radius={[8, 8, 0, 0]}
+    const toggleIncome = () => setShowIncome((prev) => !prev);
+    const toggleExpense = () => setShowExpense((prev) => !prev);
 
-          />
-          <Bar
-            dataKey="expense"
-            fill="#EF4444"
-            barSize={20}
-            radius={[8, 8, 0, 0]}
-          />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
+    return (
+        <div style={{ width: "100%", height: "350px" }}>
+            <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={DATA}>
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Legend
+                        content={(legendProps) => (
+                            <CustomLegend
+                                {...legendProps}
+                                showIncome={showIncome}
+                                showExpense={showExpense}
+                                onToggleIncome={toggleIncome}
+                                onToggleExpense={toggleExpense}
+                            />
+                        )}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar
+                        dataKey="income"
+                        fill="#16A34A"
+                        hide={!showIncome}
+                    >
+                        <LabelList
+                            dataKey="income"
+                            content={(props) => {
+                                const { x, y, value } = props;
+
+                                return (
+                                    <text
+                                        x={x}
+                                        y={y - 10}
+                                        fill="#16A34A"
+                                        textAnchor="middle"
+                                        fontSize={12}
+                                        fontWeight={700}
+                                    >
+                                        {`Income: ₹${value.toLocaleString("en-IN")}`}
+                                    </text>
+                                );
+                            }}
+                        />
+                    </Bar>
+                    <Bar
+                        dataKey="expense"
+                        fill="#EF4444"
+                        hide={!showExpense}
+                    >
+                        <LabelList
+                            dataKey="expense"
+                            content={(props) => {
+                                const { x, y, value } = props;
+
+                                return (
+                                    <text
+                                        x={x}
+                                        y={y - 10}
+                                        fill="#EF4444"
+                                        textAnchor="middle"
+                                        fontSize={12}
+                                        fontWeight={700}
+                                    >
+                                        {`Expense: ₹${value.toLocaleString("en-IN")}`}
+                                    </text>
+                                );
+                            }}
+                        />
+                    </Bar>
+                </BarChart>
+            </ResponsiveContainer>
+        </div>
+    );
 };
 
 export default Demo;

@@ -12,7 +12,7 @@
 // import Reports from "./pages/Reports";
 // import Recurring from "./pages/Recurring";
 // import NotFound from "./pages/NotFound";
- import Demo from "./demo";
+ import Demo from "./demo"
 // import ProtectedRoutes from "./ProtectedRoutes";
 function App() {
     return (
