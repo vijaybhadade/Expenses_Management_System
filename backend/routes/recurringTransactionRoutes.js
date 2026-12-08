@@ -1,31 +1,32 @@
+
 const express = require("express");
 const routes = express.Router();
 
 const { authenticateUser } = require("../middileware/authMeddileware");
-routes.use(authenticateUser);
 
 const {
   createRecurringTransaction,
   getRecurringTransaction,
   getRecurringTransactionById,
   updateRecurringTransaction,
-  deleteRecurringTransaction
+  deleteRecurringTransaction,
 } = require("../controllers/recurringTransaction");
 
-//1.Create recurringTransaction
-routes.post("/recurring-transactions", createRecurringTransaction);
- 
-//2.Get recurringTransaction
-routes.get("/recurring-transactions", getRecurringTransaction);
+routes.use(authenticateUser);
 
-//3.Get recurringTransaction by id
-routes.get("/recurring-transactions/:id", getRecurringTransactionById);
+// Create recurring transaction
+routes.post("/", createRecurringTransaction);
 
-//3.update recurringTransaction using :id
-routes.patch("/recurring-transactions/:id", updateRecurringTransaction);
+// Get all recurring transactions
+routes.get("/", getRecurringTransaction);
 
-//4.delete recurringTransaction using :id
-routes.delete("/recurring-transactions/:id", deleteRecurringTransaction);
+// Get recurring transaction by ID
+routes.get("/:id", getRecurringTransactionById);
 
+// Update recurring transaction
+routes.put("/:id", updateRecurringTransaction);
 
-module.exports=routes;
+// Delete recurring transaction
+routes.delete("/:id", deleteRecurringTransaction);
+
+module.exports = routes;

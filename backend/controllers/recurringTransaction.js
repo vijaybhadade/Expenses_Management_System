@@ -1,3 +1,4 @@
+
 const {
   createRecurringTransactionService,
   getRecurringTransactionService,
@@ -6,19 +7,23 @@ const {
   deleteRecurringTransactionService,
 } = require("../services/recurringTransactionService");
 
-//1.create recurringTransaction
+// 1. Create recurring transaction
 const createRecurringTransaction = async (req, res, next) => {
   try {
     const { userId } = req.user;
+
     const {
       amount,
       type,
       category,
+      source,
       description,
       frequency,
       startDate,
       endDate,
       nextDueDate,
+      isMonthEnd,
+      isActive,
     } = req.body;
 
     const Recurring = await createRecurringTransactionService({
@@ -26,16 +31,19 @@ const createRecurringTransaction = async (req, res, next) => {
       amount,
       type,
       category,
+      source,
       description,
       frequency,
       startDate,
       endDate,
       nextDueDate,
+      isMonthEnd,
+      isActive,
     });
 
     res.status(201).json({
       success: true,
-      message: "Create recurringTransaction successfully..",
+      message: "Create recurring transaction successfully.",
       Recurring,
     });
   } catch (error) {
@@ -43,10 +51,11 @@ const createRecurringTransaction = async (req, res, next) => {
   }
 };
 
-//2.Get all recurringTransaction
+// 2. Get all recurring transactions
 const getRecurringTransaction = async (req, res, next) => {
   try {
     const { userId } = req.user;
+
     const result = await getRecurringTransactionService({ userId });
 
     res.status(200).json({
@@ -58,12 +67,17 @@ const getRecurringTransaction = async (req, res, next) => {
   }
 };
 
-//3.Get recurringTransaction by Id
+// 3. Get recurring transaction by ID
 const getRecurringTransactionById = async (req, res, next) => {
   try {
     const { userId } = req.user;
     const { id } = req.params;
-    const result = await getRecurringTransactionByIdService({ userId, id });
+
+    const result = await getRecurringTransactionByIdService({
+      userId,
+      id,
+    });
+
     res.status(200).json({
       success: true,
       result,
@@ -73,63 +87,72 @@ const getRecurringTransactionById = async (req, res, next) => {
   }
 };
 
-//4.update recurringTransaction by Id
-const updateRecurringTransaction = async (req,res,next) => {
-  try{
+// 4. Update recurring transaction by ID
+const updateRecurringTransaction = async (req, res, next) => {
+  try {
     const { userId } = req.user;
-  const { id } = req.params;
-  const {
-    amount,
-    type,
-    category,
-    description,
-    frequency,
-    startDate,
-    nextDueDate,
-    endDate,
-    isActive
-  } = req.body;
+    const { id } = req.params;
 
-  const updates= await updateRecurringTransactionService({
-    amount,
-    type,
-    category,
-    description,
-    frequency,
-    startDate,
-    nextDueDate,
-    endDate,
-    isActive,
-    userId,
-    id,
-  });
+    const {
+      amount,
+      type,
+      category,
+      source,
+      description,
+      frequency,
+      startDate,
+      nextDueDate,
+      endDate,
+      isActive,
+      isMonthEnd,
+    } = req.body;
 
-  res.status(200).json({
-    success:true,
-    updates
-  });
-  }catch(error)
-  {
-    next(error);
-  }
-};
-
-//5.Delete recurringTransaction using id
-const deleteRecurringTransaction = async (req, res, next) => {
-  try{
-    const {userId}=req.user;
-    const{id}=req.params;
-    const result=await deleteRecurringTransactionService({userId,id});
-    res.status(200).json({
-      success:true,
-      message:"deleted Recurring Transaction!",
-      result
+    const updates = await updateRecurringTransactionService({
+      amount,
+      type,
+      category,
+      source,
+      description,
+      frequency,
+      startDate,
+      nextDueDate,
+      endDate,
+      isActive,
+      isMonthEnd,
+      userId,
+      id,
     });
-  }catch(error)
-  {
+
+    res.status(200).json({
+      success: true,
+      updates,
+    });
+  } catch (error) {
     next(error);
   }
 };
+
+// 5. Delete recurring transaction by ID
+const deleteRecurringTransaction = async (req, res, next) => {
+  try {
+    const { userId } = req.user;
+    const { id } = req.params;
+
+    const result = await deleteRecurringTransactionService({
+      userId,
+      id,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Recurring transaction deleted successfully.",
+      result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createRecurringTransaction,
   getRecurringTransaction,

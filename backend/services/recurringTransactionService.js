@@ -1,456 +1,411 @@
+
 const { RecurringModel } = require("../models/RecurringTransaction");
 const mongoose = require("mongoose");
 
+const ALLOWED_TYPES = ["income", "expense"];
 
+const ALLOWED_INCOME_SOURCES = [
+  "Salary",
+  "Freelance",
+  "Business",
+  "Investment",
+  "Scholarship",
+  "Gift",
+];
 
-// 1. Create RecurringTransaction
+const ALLOWED_EXPENSE_CATEGORIES = [
+  "Food & Dining",
+  "Groceries",
+  "Transportation",
+  "Housing & Rent",
+  "Utilities",
+  "Healthcare",
+  "Shopping",
+  "Entertainment",
+  "Education",
+  "Personal Care",
+  "Travel",
+  "EMI & Loans",
+  "Insurance",
+  "Family & Gifts",
+];
+
+const ALLOWED_FREQUENCIES = [
+  "daily",
+  "weekly",
+  "monthly",
+  "yearly",
+];
+
+const throwError = (message, statusCode = 400) => {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  throw error;
+};
+
+const validateType = (type) => {
+  if (!ALLOWED_TYPES.includes(type)) {
+    throwError("Please enter a valid transaction type!");
+  }
+};
+
+const validateFrequency = (frequency) => {
+  if (!ALLOWED_FREQUENCIES.includes(frequency)) {
+    throwError("Please enter a valid frequency!");
+  }
+};
+
+const validateAmount = (amount) => {
+  const num = Number(amount);
+
+  if (!Number.isFinite(num) || num <= 0) {
+    throwError("Amount must be greater than zero!");
+  }
+
+  return num;
+};
+
+const validateSourceOrCategory = ({ type, source, category }) => {
+  if (type === "income") {
+    if (!source || !ALLOWED_INCOME_SOURCES.includes(source)) {
+      throwError("Please enter a valid income source!");
+    }
+  }
+
+  if (type === "expense") {
+    if (!category || !ALLOWED_EXPENSE_CATEGORIES.includes(category)) {
+      throwError("Please enter a valid expense category!");
+    }
+  }
+};
+
+const parseDate = (value, fieldName) => {
+  const parsedDate = new Date(value);
+
+  if (!value || Number.isNaN(parsedDate.getTime())) {
+    throwError(`Please enter a valid ${fieldName}!`);
+  }
+
+  return parsedDate;
+};
+
+const validateDateRelationship = ({
+  startDate,
+  nextDueDate,
+  endDate,
+}) => {
+  if (nextDueDate < startDate) {
+    throwError("Next due date must not be earlier than start date!");
+  }
+
+  if (endDate) {
+    if (endDate < startDate) {
+      throwError("End date must not be earlier than start date!");
+    }
+
+    if (nextDueDate > endDate) {
+      throwError("Next due date must not be later than end date!");
+    }
+  }
+};
+
+// 1. Create recurring transaction
 const createRecurringTransactionService = async ({
   userId,
   amount,
   type,
   category,
+  source,
   description,
   frequency,
   startDate,
   endDate,
   nextDueDate,
+  isMonthEnd,
+  isActive,
 }) => {
-  const num = Number(amount);
-  const typeAllow = ["income", "expense"];
-  const allowIncome = [
-    "Salary",
-    "Freelance",
-    "Business",
-    "Investment",
-    "Scholarship",
-    "Gift",
-  ];
+  const num = validateAmount(amount);
 
-  const allowExpense = [
-    "Food & Dining",
-    "Groceries",
-    "Transportation",
-    "Housing & Rent",
-    "Utilities",
-    "Healthcare",
-    "Shopping",
-    "Entertainment",
-    "Education",
-    "Personal Care",
-    "Travel",
-    "EMI & Loans",
-    "Insurance",
-    "Family & Gifts",
-  ];
+  validateType(type);
+  validateFrequency(frequency);
 
-  const allowFrequency = ["daily", "weekly", "monthly", "yearly"];
+  validateSourceOrCategory({
+    type,
+    source,
+    category,
+  });
+
+  const startDateParse = parseDate(startDate, "start date");
+  const nextDueDateParse = parseDate(nextDueDate, "next due date");
+
+  const endDateParse = endDate
+    ? parseDate(endDate, "end date")
+    : null;
+
+  validateDateRelationship({
+    startDate: startDateParse,
+    nextDueDate: nextDueDateParse,
+    endDate: endDateParse,
+  });
 
   if (
-    isNaN(num) ||
-    !type ||
-    !category ||
-    !frequency ||
-    !startDate ||
-    !nextDueDate
+    isMonthEnd !== undefined &&
+    typeof isMonthEnd !== "boolean"
   ) {
-    const error = new Error(
-      "Please enter values in fields: amount, type, category, frequency, startDate, nextDueDate",
-    );
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (!Number.isFinite(num) || num <= 0) {
-    const error = new Error("Amount must be greater than zero!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (typeof type !== "string" || type.trim() === "") {
-    const error = new Error("Type must not be empty!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (typeof category !== "string" || category.trim() === "") {
-    const error = new Error("Category must not be empty!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (!typeAllow.includes(type)) {
-    const error = new Error("Please enter valid values into type!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (type === "income" && !allowIncome.includes(category)) {
-    const error = new Error("Please enter valid values into category!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (type === "expense" && !allowExpense.includes(category)) {
-    const error = new Error("Please enter valid values into category!");
-    error.statusCode = 400;
-    throw error;
+    throwError("isMonthEnd must be a boolean value!");
   }
 
   if (
-    typeof frequency !== "string" ||
-    frequency.trim() === "" ||
-    !allowFrequency.includes(frequency)
+    isActive !== undefined &&
+    typeof isActive !== "boolean"
   ) {
-    const error = new Error("Frequency must not be empty!");
-    error.statusCode = 400;
-    throw error;
+    throwError("isActive must be a boolean value!");
   }
 
-  const dateParse = new Date(startDate);
-  if (isNaN(dateParse.getTime())) {
-    const error = new Error("Please enter valid values into startDate!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const nextDueDateParse = new Date(nextDueDate);
-  if (isNaN(nextDueDateParse.getTime())) {
-    const error = new Error("Please enter valid values into nextDueDate!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  let endDateParse;
-  if (endDate) {
-    endDateParse = new Date(endDate);
-    if (isNaN(endDateParse.getTime())) {
-      const error = new Error("Please enter valid values into endDate!");
-      error.statusCode = 400;
-      throw error;
-    }
-  }
-
-  if (nextDueDateParse < dateParse) {
-    const error = new Error(
-      "Next due date must not be earlier than start date!",
-    );
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (endDateParse && endDateParse < dateParse) {
-    const error = new Error("End date must not be earlier than start date!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (endDateParse && nextDueDateParse > endDateParse) {
-    const error = new Error("Next due date must not be later than end date!");
-    error.statusCode = 400;
-    throw error;
+  if (
+    description !== undefined &&
+    typeof description !== "string"
+  ) {
+    throwError("Description must be a string!");
   }
 
   const createRecurring = await RecurringModel.create({
     userId,
     amount: num,
     type,
-    category,
-    frequency,
-    startDate: dateParse,
-    nextDueDate: nextDueDateParse,
+    ...(type === "income" ? { source } : { category }),
     description,
+    frequency,
+    startDate: startDateParse,
+    nextDueDate: nextDueDateParse,
     endDate: endDateParse,
+    isMonthEnd: type === "expense" && frequency === "monthly"
+      ? (isMonthEnd ?? false)
+      : false,
+    isActive: isActive ?? true,
   });
 
   return createRecurring;
 };
 
-// 2. Get All RecurringTransaction
+// 2. Get all recurring transactions
 const getRecurringTransactionService = async ({ userId }) => {
-  const getResult = await RecurringModel.find({ userId });
-  return getResult;
+  return await RecurringModel.find({ userId }).sort({
+    nextDueDate: 1,
+  });
 };
 
-// 3. Get RecurringTransaction By Id
+// 3. Get recurring transaction by ID
 const getRecurringTransactionByIdService = async ({ userId, id }) => {
-  if (!id) {
-    const error = new Error("Please enter id values!");
-    error.statusCode = 400;
-    throw error;
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    throwError("Invalid recurring transaction ID!");
   }
 
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    const error = new Error("Given id invalid format!");
-    error.statusCode = 400;
-    throw error;
+  const result = await RecurringModel.findOne({
+    _id: id,
+    userId,
+  });
+
+  if (!result) {
+    throwError("Recurring transaction not found!", 404);
   }
 
-  const result = await RecurringModel.findOne({ _id: id, userId });
   return result;
 };
 
-// 4. Update RecurringTransaction By Id
+// 4. Update recurring transaction by ID
 const updateRecurringTransactionService = async ({
   amount,
   type,
   category,
+  source,
   description,
   frequency,
   startDate,
   nextDueDate,
   endDate,
   isActive,
+  isMonthEnd,
   userId,
   id,
 }) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    const error = new Error("Invalid ID format!");
-    error.statusCode = 400;
-    throw error;
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    throwError("Invalid recurring transaction ID!");
   }
 
-  const existingRecord = await RecurringModel.findOne({ _id: id, userId });
+  const existingRecord = await RecurringModel.findOne({
+    _id: id,
+    userId,
+  });
+
   if (!existingRecord) {
-    const error = new Error("Recurring transaction not found!");
-    error.statusCode = 404;
-    throw error;
+    throwError("Recurring transaction not found!", 404);
   }
 
   const updatedFields = {};
+  const unsetFields = {};
 
   if (amount !== undefined) {
-    const num = Number(amount);
-    if (!Number.isFinite(num) || num <= 0) {
-      const error = new Error("Amount must be greater than zero!");
-      error.statusCode = 400;
-      throw error;
-    }
-    updatedFields.amount = num;
+    updatedFields.amount = validateAmount(amount);
   }
 
   if (type !== undefined) {
-    if (typeof type !== "string" || type.trim() === "") {
-      const error = new Error("Type must not be empty!");
-      error.statusCode = 400;
-      throw error;
-    }
-    const typeAllow = ["income", "expense"];
-    if (!typeAllow.includes(type)) {
-      const error = new Error("Please enter valid values into type!");
-      error.statusCode = 400;
-      throw error;
-    }
+    validateType(type);
     updatedFields.type = type;
   }
 
-  if (category !== undefined) {
-    if (typeof category !== "string" || category.trim() === "") {
-      const error = new Error("Category must not be empty!");
-      error.statusCode = 400;
-      throw error;
-    }
-    updatedFields.category = category;
-  }
-
   if (frequency !== undefined) {
-    const allowFrequency = ["daily", "weekly", "monthly", "yearly"];
-    if (
-      typeof frequency !== "string" ||
-      frequency.trim() === "" ||
-      !allowFrequency.includes(frequency)
-    ) {
-      const error = new Error("Frequency must not be empty or invalid!");
-      error.statusCode = 400;
-      throw error;
-    }
+    validateFrequency(frequency);
     updatedFields.frequency = frequency;
   }
 
   if (startDate !== undefined) {
-    const startDateParse = new Date(startDate);
-    if (isNaN(startDateParse.getTime())) {
-      const error = new Error("Please enter valid values into startDate!");
-      error.statusCode = 400;
-      throw error;
-    }
-    updatedFields.startDate = startDateParse;
+    updatedFields.startDate = parseDate(startDate, "start date");
   }
 
   if (nextDueDate !== undefined) {
-    const nextDueDateParse = new Date(nextDueDate);
-    if (isNaN(nextDueDateParse.getTime())) {
-      const error = new Error("Please enter valid values into nextDueDate!");
-      error.statusCode = 400;
-      throw error;
-    }
-    updatedFields.nextDueDate = nextDueDateParse;
+    updatedFields.nextDueDate = parseDate(
+      nextDueDate,
+      "next due date",
+    );
   }
 
   if (endDate !== undefined) {
-    if (endDate === null) {
-      updatedFields.endDate = null;
-    } else {
-      const endDateParse = new Date(endDate);
-      if (isNaN(endDateParse.getTime())) {
-        const error = new Error("Please enter valid values into endDate!");
-        error.statusCode = 400;
-        throw error;
-      }
-      updatedFields.endDate = endDateParse;
-    }
+    updatedFields.endDate = endDate === null
+      ? null
+      : parseDate(endDate, "end date");
   }
 
   if (description !== undefined) {
     if (typeof description !== "string") {
-      const error = new Error("Description must be a string!");
-      error.statusCode = 400;
-      throw error;
+      throwError("Description must be a string!");
     }
+
     updatedFields.description = description;
   }
 
   if (isActive !== undefined) {
     if (typeof isActive !== "boolean") {
-      const error = new Error("isActive must be a boolean value!");
-      error.statusCode = 400;
-      throw error;
+      throwError("isActive must be a boolean value!");
     }
+
     updatedFields.isActive = isActive;
   }
 
-  if (Object.keys(updatedFields).length === 0) {
-    const error = new Error("Please provide at least one field to update!");
-    error.statusCode = 400;
-    throw error;
+  if (isMonthEnd !== undefined) {
+    if (typeof isMonthEnd !== "boolean") {
+      throwError("isMonthEnd must be a boolean value!");
+    }
+
+    updatedFields.isMonthEnd = isMonthEnd;
   }
 
   const effectiveType =
-    updatedFields.type !== undefined ? updatedFields.type : existingRecord.type;
+    updatedFields.type ?? existingRecord.type;
+
+  const effectiveSource =
+    source !== undefined ? source : existingRecord.source;
+
   const effectiveCategory =
-    updatedFields.category !== undefined
-      ? updatedFields.category
-      : existingRecord.category;
+    category !== undefined ? category : existingRecord.category;
 
-  const allowIncome = [
-    "Salary",
-    "Freelance",
-    "Business",
-    "Investment",
-    "Scholarship",
-    "Gift",
-  ];
+  // Validate the final type and its corresponding source/category.
+  validateSourceOrCategory({
+    type: effectiveType,
+    source: effectiveSource,
+    category: effectiveCategory,
+  });
 
-  const allowExpense = [
-    "Food & Dining",
-    "Groceries",
-    "Transportation",
-    "Housing & Rent",
-    "Utilities",
-    "Healthcare",
-    "Shopping",
-    "Entertainment",
-    "Education",
-    "Personal Care",
-    "Travel",
-    "EMI & Loans",
-    "Insurance",
-    "Family & Gifts",
-  ];
+  if (effectiveType === "income") {
+    if (source !== undefined) {
+      updatedFields.source = source;
+    }
 
-  if (effectiveType === "income" && !allowIncome.includes(effectiveCategory)) {
-    const error = new Error("Please enter valid values into category!");
-    error.statusCode = 400;
-    throw error;
+    // Remove the old expense category when changing to income.
+    unsetFields.category = 1;
+  } else {
+    if (category !== undefined) {
+      updatedFields.category = category;
+    }
+
+    // Remove the old income source when changing to expense.
+    unsetFields.source = 1;
   }
 
-  if (
-    effectiveType === "expense" &&
-    !allowExpense.includes(effectiveCategory)
-  ) {
-    const error = new Error("Please enter valid values into category!");
-    error.statusCode = 400;
-    throw error;
+  const effectiveFrequency =
+    updatedFields.frequency ?? existingRecord.frequency;
+
+  if (effectiveType !== "expense" || effectiveFrequency !== "monthly") {
+    updatedFields.isMonthEnd = false;
   }
 
   const effectiveStartDate =
-    updatedFields.startDate !== undefined
-      ? updatedFields.startDate
-      : existingRecord.startDate;
+    updatedFields.startDate ?? existingRecord.startDate;
+
   const effectiveNextDueDate =
-    updatedFields.nextDueDate !== undefined
-      ? updatedFields.nextDueDate
-      : existingRecord.nextDueDate;
+    updatedFields.nextDueDate ?? existingRecord.nextDueDate;
+
   const effectiveEndDate =
     updatedFields.endDate !== undefined
       ? updatedFields.endDate
       : existingRecord.endDate;
 
-  if (effectiveNextDueDate < effectiveStartDate) {
-    const error = new Error(
-      "Next due date must not be earlier than start date!",
-    );
-    error.statusCode = 400;
-    throw error;
+  validateDateRelationship({
+    startDate: effectiveStartDate,
+    nextDueDate: effectiveNextDueDate,
+    endDate: effectiveEndDate,
+  });
+
+  if (
+    Object.keys(updatedFields).length === 0 &&
+    Object.keys(unsetFields).length === 0
+  ) {
+    throwError("Please provide at least one field to update!");
   }
 
-  if (effectiveEndDate !== null && effectiveEndDate !== undefined) {
-    if (effectiveEndDate < effectiveStartDate) {
-      const error = new Error("End date must not be earlier than start date!");
-      error.statusCode = 400;
-      throw error;
-    }
-    if (effectiveNextDueDate > effectiveEndDate) {
-      const error = new Error("Next due date must not be later than end date!");
-      error.statusCode = 400;
-      throw error;
-    }
+  const updateQuery = {};
+
+  if (Object.keys(updatedFields).length > 0) {
+    updateQuery.$set = updatedFields;
   }
 
-  const getUpdated = await RecurringModel.findOneAndUpdate(
+  if (Object.keys(unsetFields).length > 0) {
+    updateQuery.$unset = unsetFields;
+  }
+
+  const updatedRecord = await RecurringModel.findOneAndUpdate(
     { _id: id, userId },
-    {
-      $set: updatedFields,
-    },
+    updateQuery,
     {
       new: true,
       runValidators: true,
     },
   );
 
-  if (!getUpdated) {
-    const error = new Error(
-      "Recurring transaction not found or could not be updated!",
-    );
-    error.statusCode = 404;
-    throw error;
+  if (!updatedRecord) {
+    throwError("Recurring transaction not found!", 404);
   }
 
-  return getUpdated;
+  return updatedRecord;
 };
 
-// 5. Delete RecurringTransaction
+// 5. Delete recurring transaction
 const deleteRecurringTransactionService = async ({ userId, id }) => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    const error = new Error("Invalid ID format!");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const existingRecord = await RecurringModel.findOne({ _id: id, userId });
-  if (!existingRecord) {
-    const error = new Error("Recurring transaction not found!");
-    error.statusCode = 404;
-    throw error;
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    throwError("Invalid recurring transaction ID!");
   }
 
   const deletedRecord = await RecurringModel.findOneAndDelete({
     _id: id,
     userId,
   });
+
+  if (!deletedRecord) {
+    throwError("Recurring transaction not found!", 404);
+  }
+
   return deletedRecord;
 };
-
-
 
 module.exports = {
   createRecurringTransactionService,
