@@ -5,6 +5,9 @@ import wallet from "../assets/wallet (2).png";
 import repeat from "../assets/repeat.png";
 import done from "../assets/accept.png";
 
+import {useNavigate} from "react-dom";
+
+
 const summaryCard = [
   {
     imageSrc: schedule,
@@ -138,6 +141,8 @@ const Recurring = ({ onFilterChange }) => {
     return "bg-amber-100 text-amber-700";
   };
 
+  const navigate=useNavigate();
+
   return (
     <div className="min-h-screen w-full bg-white border border-slate-300 shadow-sm rounded-xl p-4 sm:p-6">
       <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
@@ -157,6 +162,7 @@ const Recurring = ({ onFilterChange }) => {
 
         <button
           type="button"
+          onClick={()=>navigate("../components/RecurringForm.jsx")}
           className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg px-4 py-2.5 flex items-center gap-1 whitespace-nowrap cursor-pointer transition active:scale-95"
         >
           <span>+</span>
