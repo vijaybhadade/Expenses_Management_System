@@ -12,7 +12,7 @@ import {
   Sun,
   Monitor,
   Lock,
-  Pause
+  Pause,
 } from "lucide-react";
 import menu from "../assets/menu.png";
 import settingIcon from "../assets/settings.png";
@@ -43,8 +43,6 @@ const ACCENT_COLORS = [
   { id: "pink", label: "Pink", swatch: "bg-pink-400 border-pink-700", ring: "ring-pink-700" },
 ];
 
-
-
 const Setting = () => {
   const [fullName, setFullName] = useState("Vijay");
   const [currency, setCurrency] = useState("INR (₹)");
@@ -57,28 +55,21 @@ const Setting = () => {
   const [theme, setTheme] = useState("light");
   const [accent, setAccent] = useState("blue");
   const [statusMessage, setStatusMessage] = useState("");
+  const [formData, setFormData] = useState("");
 
   const notify = (msg) => setStatusMessage(msg);
 
-  const handleMenu = () => {
-    notify("This is the menu bar!");
-  };
+  const handleMenu = () => notify("Menu toggle triggered.");
+  const handleExportData = () => notify("Exporting data as CSV...");
+  const handleClearData = () => notify("Clear all data confirmation needed.");
+  const handleChangePassword = () => notify("Opening change password flow...");
+  const handleDeactivateAccount = () => notify("Account deactivation confirmation needed.");
 
-  const handleExportData = () => {
-    notify("Get download Export Data");
-  };
-
-  const handleClearData = () => {
-    notify("Now deleting all data!");
-  };
-
-  const handleChangePassword = () => {
-    notify("Let's start change password!");
-  };
-
-  const handleDeactivateAccount = () => {
-    notify("Are you sure you want to deactivate your account?");
-  };
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log(e.target.value);
+    setFormData("");
+  }
 
   return (
     <div className="min-h-screen w-full bg-slate-50">
@@ -145,6 +136,19 @@ const Setting = () => {
           </div>
         </div>
 
+        {statusMessage && (
+          <div className="mb-6 flex items-center justify-between rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-sm font-medium text-purple-900">
+            <span>{statusMessage}</span>
+            <button
+              type="button"
+              onClick={() => setStatusMessage("")}
+              className="text-xs font-semibold text-purple-700 hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {/* Cards Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Account Information Card */}
@@ -162,7 +166,6 @@ const Setting = () => {
             </div>
 
             <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
-              {/* Avatar Section */}
               <div className="flex shrink-0 flex-col items-center justify-center pt-2">
                 <span className="flex h-20 w-20 items-center justify-center rounded-full bg-purple-300 text-3xl font-bold text-white">
                   {fullName ? fullName.charAt(0).toUpperCase() : "V"}
@@ -176,9 +179,8 @@ const Setting = () => {
                 </button>
               </div>
 
-              {/* Form Section */}
               <form
-                onSubmit={(e) => e.preventDefault()}
+                onSubmit={handleSubmit}
                 className="flex w-full flex-1 flex-col gap-4"
               >
                 <div className="flex flex-col gap-1.5">
@@ -205,7 +207,7 @@ const Setting = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5" >
                   <label
                     htmlFor="email"
                     className="text-sm font-medium text-slate-700"
@@ -226,6 +228,10 @@ const Setting = () => {
                       className="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 py-2 pl-9 pr-4 text-slate-500"
                     />
                   </div>
+                  <button
+                    type="submit"
+                    className="border focus:border-purple-700 text-slate-700 h-8 w-45 cursor-pointer rounded-sm hover:bg-purple-500 transition-transform duration-150 active:scale-95 m-3 text-md font-semibold"
+                  >Save Changes</button>
                 </div>
 
                 <p className="flex items-center gap-2 rounded-lg bg-purple-50 px-3 py-2 text-xs font-medium text-purple-700">
@@ -257,15 +263,10 @@ const Setting = () => {
               </div>
             </div>
 
-            <div className="flex flex-col gap-4">
-              {/* Currency */}
+            <div className="flex flex-wrap flex-col gap-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={data}
-                    alt="Currency"
-                    className="h-7 w-7 object-contain"
-                  />
+                  <img src={data} alt="" className="h-7 w-7 object-contain" />
                   <span className="font-medium text-slate-700">Currency</span>
                 </div>
                 <select
@@ -279,14 +280,9 @@ const Setting = () => {
                 </select>
               </div>
 
-              {/* Default Date Range */}
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={schedule}
-                    alt="Schedule"
-                    className="h-7 w-7 object-contain"
-                  />
+                  <img src={schedule} alt="" className="h-7 w-7 object-contain" />
                   <span className="font-medium text-slate-700">
                     Default Date Range
                   </span>
@@ -302,14 +298,9 @@ const Setting = () => {
                 </select>
               </div>
 
-              {/* Language */}
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={language}
-                    alt="Language"
-                    className="h-7 w-7 object-contain"
-                  />
+                  <img src={language} alt="" className="h-7 w-7 object-contain" />
                   <span className="font-medium text-slate-700">Language</span>
                 </div>
                 <select
@@ -323,14 +314,9 @@ const Setting = () => {
                 </select>
               </div>
 
-              {/* Show Tips & Insights */}
               <div className="flex items-center justify-between gap-4 pt-1">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={analytic}
-                    alt="Analytics"
-                    className="h-7 w-7 object-contain"
-                  />
+                  <img src={analytic} alt="" className="h-7 w-7 object-contain" />
                   <span className="font-medium text-slate-700">
                     Show Tips & Insights
                   </span>
@@ -339,7 +325,7 @@ const Setting = () => {
                   type="button"
                   role="switch"
                   aria-checked={showTips}
-                  onClick={() => setShowTips(!showTips)}
+                  onClick={() => setShowTips((prev) => !prev)}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${showTips ? "bg-purple-600" : "bg-slate-300"
                     }`}
                 >
@@ -351,87 +337,102 @@ const Setting = () => {
               </div>
             </div>
           </section>
-          <div className="rounded-xl bg-white p-6 shadow-md">
-            <div className="flex flex-row  items-center gap-3">
-              <Bell size={30} strokeWidth={3} />
+
+          {/* Notifications Card */}
+          <section className="rounded-xl bg-white p-6 shadow-md">
+            <div className="mb-5 flex items-center gap-3">
+              <Bell size={28} strokeWidth={2.5} className="text-slate-700" />
               <div>
-                <span className="font-bold text-xl text-slate-800">Notification</span>
-                <p className="text-slate-500">Stay updated with important alerts</p>
+                <h2 className="text-xl font-bold text-slate-700">Notifications</h2>
+                <p className="text-sm text-slate-400">
+                  Stay updated with important alerts
+                </p>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-4 pt-1">
-              <div className="flex items-center gap-5">
-                <Mail size={25} />
-                <div>
-                  <span className="font-medium text-md text-slate-800">
-                    Email Notifications
-                  </span>
-                  <p className="text-slate-400">Get updates via email</p>
+
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <Mail size={22} className="text-slate-600" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-700">
+                      Email Notifications
+                    </h3>
+                    <p className="text-xs text-slate-400">Get updates via email</p>
+                  </div>
                 </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={emailTips}
-                onClick={() => setEmailTips(!emailTips)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${emailTips ? "bg-purple-600" : "bg-slate-300"
-                  }`}
-              >
-                <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${emailTips ? "translate-x-5" : "translate-x-0"
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={emailTips}
+                  onClick={() => setEmailTips((prev) => !prev)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${emailTips ? "bg-purple-600" : "bg-slate-300"
                     }`}
-                />
-              </button>
-            </div>
-            <div className="flex items-center justify-between gap-4 pt-1">
-              <div className="flex items-center gap-5">
-                <Bell size={25} />
-                <div>
-                  <span className="font-medium text-md text-slate-800">
-                    Expense Reminders
-                  </span>
-                  <p className="text-slate-400">Remind me about upcoming expenses</p>
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${emailTips ? "translate-x-5" : "translate-x-0"
+                      }`}
+                  />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <Bell size={22} className="text-slate-600" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-700">
+                      Expense Reminders
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Remind me about upcoming expenses
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={expenseTips}
-                onClick={() => setExpenseTips(!expenseTips)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${expenseTips ? "bg-purple-600" : "bg-slate-300"
-                  }`}
-              >
-                <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${expenseTips ? "translate-x-5" : "translate-x-0"
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={expenseTips}
+                  onClick={() => setExpenseTips((prev) => !prev)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${expenseTips ? "bg-purple-600" : "bg-slate-300"
                     }`}
-                />
-              </button>
-            </div>
-            <div className="flex items-center justify-between gap-4 pt-1">
-              <div className="flex items-center gap-5">
-                <CircleAlert size={25} color="orange" />
-                <div>
-                  <span className="font-medium text-md text-slate-800">
-                    Budget Alerts
-                  </span>
-                  <p className="text-slate-400">Notify when you're close to or exceed budget</p>
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${expenseTips ? "translate-x-5" : "translate-x-0"
+                      }`}
+                  />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <CircleAlert size={22} className="text-amber-500" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-700">
+                      Budget Alerts
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Notify when you are close to or exceed budget
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={budgetTips}
-                onClick={() => setBudgetTips(!budgetTips)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${budgetTips ? "bg-purple-600" : "bg-slate-300"
-                  }`}
-              >
-                <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${budgetTips ? "translate-x-5" : "translate-x-0"
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={budgetTips}
+                  onClick={() => setBudgetTips((prev) => !prev)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${budgetTips ? "bg-purple-600" : "bg-slate-300"
                     }`}
-                />
-              </button>
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${budgetTips ? "translate-x-5" : "translate-x-0"
+                      }`}
+                  />
+                </button>
+              </div>
             </div>
-          </div>
+          </section>
+
+          {/* Appearance Card */}
           <section className="rounded-xl bg-white p-6 shadow-md">
             <div className="flex flex-row items-center gap-3">
               <img
@@ -441,7 +442,9 @@ const Setting = () => {
               />
               <div className="flex flex-col">
                 <h2 className="text-xl font-bold text-slate-700">Appearance</h2>
-                <p className="text-sm text-slate-400">Personalize the look and feel</p>
+                <p className="text-sm text-slate-400">
+                  Personalize the look and feel
+                </p>
               </div>
             </div>
 
@@ -457,8 +460,8 @@ const Setting = () => {
                       aria-pressed={isSelected}
                       onClick={() => setTheme(item.id)}
                       className={`flex h-16 w-20 cursor-pointer flex-col items-center justify-center rounded-md border text-xs font-medium transition-all duration-150 active:scale-95 ${isSelected
-                        ? "border-blue-700 bg-blue-100 text-blue-900 shadow-xs"
-                        : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100"
+                          ? "border-blue-700 bg-blue-100 text-blue-900 shadow-xs"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100"
                         }`}
                     >
                       {item.icon === "sun" && <Sun size={16} className="mb-1" />}
@@ -469,7 +472,9 @@ const Setting = () => {
                           className="mb-1 h-4 w-4 object-contain"
                         />
                       )}
-                      {item.icon === "system" && <Monitor size={16} className="mb-1" />}
+                      {item.icon === "system" && (
+                        <Monitor size={16} className="mb-1" />
+                      )}
                       <span>{item.label}</span>
                     </button>
                   );
@@ -478,7 +483,9 @@ const Setting = () => {
             </div>
 
             <div className="mt-5 flex flex-row items-center justify-between gap-4">
-              <span className="text-sm font-semibold text-slate-700">Accent Color</span>
+              <span className="text-sm font-semibold text-slate-700">
+                Accent Color
+              </span>
               <div className="flex flex-row items-center gap-2">
                 {ACCENT_COLORS.map((color) => {
                   const isSelected = accent === color.id;
@@ -501,76 +508,122 @@ const Setting = () => {
               </div>
             </div>
           </section>
-          <div className="rounded-xl bg-white p-6 shadow-md">
-            <div className="flex flex-row gap-3 items-center">
-              <img src={database} alt="database" className=" h-8 w-8 object-contain" />
-              <div className="flex flex-col">
-                <h1 className="font-bold text-md text-slate-700">Data & Export</h1>
-                <span className="text-slate-400">Manage your data</span>
+
+          {/* Data & Export Card */}
+          <section className="rounded-xl bg-white p-6 shadow-md">
+            <div className="mb-5 flex items-center gap-3">
+              <img
+                src={database}
+                alt=""
+                className="h-8 w-8 object-contain"
+              />
+              <div>
+                <h2 className="text-xl font-bold text-slate-700">
+                  Data & Export
+                </h2>
+                <p className="text-sm text-slate-400">Manage your data</p>
               </div>
             </div>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex flex-col m-3 gap-2">
-                <h3 className="font-bold text-slate-700 text-xl">Export Your Data</h3>
-                <span className="font-medium text-slate-400">Download your expenses,income and reports as a CSV file.</span>
+
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-2">
+                <h3 className="text-base font-bold text-slate-700">
+                  Export Your Data
+                </h3>
+                <p className="max-w-xs text-sm text-slate-400">
+                  Download your expenses, income, and reports as a CSV file.
+                </p>
                 <button
                   type="button"
                   onClick={handleExportData}
-                  className="flex flex-row gap-2 items-center justify-center w-40 p-2 border border-purple-700 bg-purple-500  hover:bg-purple-600 rounded-sm text-white font-semibold hover:cursor-pointer transition-transform duration-150 active:scale-95">
-                  <img src={download} alt="download_export_date" className="h-5 w-5 object-contain text-white" />
-                  Export Data
+                  className="mt-1 flex w-40 cursor-pointer items-center justify-center gap-2 rounded-sm border border-purple-700 bg-purple-500 p-2 text-sm font-semibold text-white transition-transform duration-150 hover:bg-purple-600 active:scale-95"
+                >
+                  <img
+                    src={download}
+                    alt=""
+                    className="h-5 w-5 object-contain"
+                  />
+                  <span>Export Data</span>
                 </button>
               </div>
-              <div className="flex flex-col m-3 gap-2">
-                <h3 className="font-bold text-slate-700 text-md">Clear All Data</h3>
-                <span className="font-medium text-slate-400">This will permanently delete all your data. Please be careful.</span>
+
+              <div className="flex flex-col gap-2">
+                <h3 className="text-base font-bold text-slate-700">
+                  Clear All Data
+                </h3>
+                <p className="max-w-xs text-sm text-slate-400">
+                  This will permanently delete all your data. Please be careful.
+                </p>
                 <button
                   type="button"
                   onClick={handleClearData}
-                  className="flex flex-row gap-2 items-center justify-center w-40 p-2 border border-red-700 bg-red-500 hover:bg-red-600 rounded-sm text-white font-semibold hover:cursor-pointer transition-transform duration-150 active:scale-95">
-                  <img src={deleteIcon} alt="delete" className="h-5 w-5 object-contain  " />
-                  Clear Data
+                  className="mt-1 flex w-40 cursor-pointer items-center justify-center gap-2 rounded-sm border border-red-700 bg-red-500 p-2 text-sm font-semibold text-white transition-transform duration-150 hover:bg-red-600 active:scale-95"
+                >
+                  <img
+                    src={deleteIcon}
+                    alt=""
+                    className="h-5 w-5 object-contain"
+                  />
+                  <span>Clear Data</span>
                 </button>
               </div>
             </div>
-          </div>
-          <div className="rounded-xl bg-white p-6 shadow-md flex flex-col gap-4 mt-4">
-            <div className="flex flex-row gap-3 items-center">
-              <img src={secure} alt="security" className=" h-8 w-8 object-contain" />
-              <div className="flex flex-col">
-                <h1 className="font-bold text-xl text-slate-700">Account Actions</h1>
-                <span className="text-slate-400">Manage your account security</span>
+          </section>
+
+          {/* Account Actions Card */}
+          <section className="rounded-xl bg-white p-6 shadow-md">
+            <div className="mb-5 flex items-center gap-3">
+              <img src={secure} alt="" className="h-8 w-8 object-contain" />
+              <div>
+                <h2 className="text-xl font-bold text-slate-700">
+                  Account Actions
+                </h2>
+                <p className="text-sm text-slate-400">
+                  Manage your account security
+                </p>
               </div>
             </div>
-            <div className="flex flex-row justify-between items-center">
-              <div className="flex flex-col m-3 ">
-                <h2 className="text-md font-semibold text-slate-700">Change password</h2>
-                <span className="text-slate-400">Update your account password</span>
+
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-700">
+                    Change Password
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Update your account password
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleChangePassword}
+                  className="flex h-9 w-40 cursor-pointer items-center justify-center gap-2 rounded-sm border border-purple-500 bg-purple-600 text-sm font-semibold text-white transition-transform duration-100 hover:bg-purple-700 active:scale-95"
+                >
+                  <Lock size={16} />
+                  <span>Change Password</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleChangePassword}
-                className='border border-purple-500 bg-purple-600 hover:bg-purple-700 transition-transform duration-100 active:scale-95 hover:cursor-pointer   rounded-sm text-white text-md flex flex-row gap-2 font-semibold justify-center items-center h-8 w-40'
-              >
-                <Lock size={16} color="white" />
-                Change Password
-              </button>
-            </div>
-            <div className="flex flex-row justify-between items-center">
-              <div className="flex flex-col m-3 ">
-                <h2 className="text-md font-semibold text-slate-700">Deactivate Account</h2>
-                <span className="text-slate-400">Temporarily disable your account</span>
+
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-700">
+                    Deactivate Account
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Temporarily disable your account
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDeactivateAccount}
+                  className="flex h-9 w-40 cursor-pointer items-center justify-center gap-2 rounded-sm border border-slate-300 bg-white text-sm font-semibold text-slate-900 transition duration-100 hover:border-red-300 hover:bg-red-100 active:scale-95"
+                >
+                  <Pause size={16} />
+                  <span>Deactivate</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleDeactivateAccount}
-                className="flex h-9 w-40 cursor-pointer items-center justify-center gap-2 rounded-sm border border-slate-300 bg-white text-sm font-semibold text-slate-900 transition duration-100 hover:border-red-300 hover:bg-red-100 active:scale-95"
-              >
-                <Pause size={16} />
-                <span>Deactivate</span>
-              </button>
             </div>
-          </div>
+          </section>
         </div>
       </main>
     </div>
