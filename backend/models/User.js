@@ -28,22 +28,22 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-   preferences: {
-  currency: "INR",
-  dateRange: "This Month",
-  language: "English",
+    preferences: {
+      currency: "INR",
+      dateRange: "This Month",
+      language: "English",
 
-  theme: "light",
-  accentColor: "blue",
+      theme: "light",
+      accentColor: "blue",
 
-  showTips: true,
+      showTips: true,
 
-  notifications: {
-    email: true,
-    expenseReminders: true,
-    budgetAlerts: true
-  }
-},
+      notifications: {
+        email: true,
+        expenseReminders: true,
+        budgetAlerts: true,
+      },
+    },
   },
   {
     timestamps: true,
