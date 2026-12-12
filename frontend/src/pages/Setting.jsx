@@ -55,7 +55,7 @@ const Setting = () => {
   const [theme, setTheme] = useState("light");
   const [accent, setAccent] = useState("blue");
   const [statusMessage, setStatusMessage] = useState("");
-  const [formData, setFormData] = useState("");
+
 
   const notify = (msg) => setStatusMessage(msg);
 
@@ -68,7 +68,6 @@ const Setting = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log(e.target.value);
-    setFormData("");
   }
 
   return (
@@ -153,16 +152,23 @@ const Setting = () => {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Account Information Card */}
           <section className="rounded-xl bg-white p-6 shadow-md">
-            <div className="mb-5 flex items-center gap-3">
-              <img src={user} alt="User" className="h-6 w-6 object-contain" />
-              <div>
-                <h2 className="text-xl font-bold text-slate-700">
-                  Account Information
-                </h2>
-                <p className="text-sm text-slate-400">
-                  Update your personal details
-                </p>
+            <div className="flex flex-row justify-between">
+              <div className="mb-5 flex items-center gap-3">
+                <img src={user} alt="User" className="h-6 w-6 object-contain" />
+                <div>
+                  <h2 className="text-xl font-bold text-slate-700">
+                    Account Information
+                  </h2>
+                  <p className="text-sm text-slate-400">
+                    Update your personal details
+                  </p>
+                </div>
               </div>
+              <button
+                className="border focus:border-purple-700 text-slate-700 h-8 w-44 cursor-pointer rounded-lg hover:bg-purple-500 transition-transform duration-150 active:scale-95  text-base font-semibold"
+              >
+                Edit Profile
+              </button>
             </div>
 
             <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
@@ -202,6 +208,9 @@ const Setting = () => {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Enter Full Name"
+                      required
+                      autoComplete="name"
+                      minLength={2}
                       className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-slate-700 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
                     />
                   </div>
@@ -228,10 +237,6 @@ const Setting = () => {
                       className="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 py-2 pl-9 pr-4 text-slate-500"
                     />
                   </div>
-                  <button
-                    type="submit"
-                    className="border focus:border-purple-700 text-slate-700 h-8 w-45 cursor-pointer rounded-sm hover:bg-purple-500 transition-transform duration-150 active:scale-95 m-3 text-md font-semibold"
-                  >Save Changes</button>
                 </div>
 
                 <p className="flex items-center gap-2 rounded-lg bg-purple-50 px-3 py-2 text-xs font-medium text-purple-700">
@@ -243,6 +248,19 @@ const Setting = () => {
                   />
                   <span>Email cannot be changed for security reasons.</span>
                 </p>
+                <div
+                  className="flex flex-row gap-2"
+                >
+                  <button
+                    type="submit"
+                    className="border focus:border-purple-700 text-slate-700 h-8 w-44 cursor-pointer rounded-lg hover:bg-purple-500 transition-transform duration-150 active:scale-95  text-base font-semibold"
+                  >Save Changes</button>
+                  <button
+                    type="cancel"
+                    className="border focus:border-red-700 text-slate-700 h-8 w-44 cursor-pointer rounded-lg hover:bg-red-500 transition-transform duration-150 active:scale-95  text-base font-semibold"
+                  >Cancel</button>
+                </div>
+
               </form>
             </div>
           </section>
@@ -460,8 +478,8 @@ const Setting = () => {
                       aria-pressed={isSelected}
                       onClick={() => setTheme(item.id)}
                       className={`flex h-16 w-20 cursor-pointer flex-col items-center justify-center rounded-md border text-xs font-medium transition-all duration-150 active:scale-95 ${isSelected
-                          ? "border-blue-700 bg-blue-100 text-blue-900 shadow-xs"
-                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100"
+                        ? "border-blue-700 bg-blue-100 text-blue-900 shadow-xs"
+                        : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100"
                         }`}
                     >
                       {item.icon === "sun" && <Sun size={16} className="mb-1" />}
